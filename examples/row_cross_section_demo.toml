@@ -1,0 +1,21 @@
+# Cross-section of circuit C1 for kmz-to-case: conductor data as in fault_ladder_demo.toml plus the
+# position of each conductor relative to the centreline. lateral_m is positive to the LEFT of the
+# direction of travel (vertex order, source to load); height_m is above grade. Illustrative numbers.
+
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+lateral_m = 0.0
+height_m = 18.0
+radius_m = 0.0153
+gmr_m = 0.0122
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "shield_w"
+kind = "shield"
+lateral_m = 0.0
+height_m = 24.0
+radius_m = 0.0056
+gmr_m = 0.0044
+material = { sigma_c = 4.0e6, mu_r = 50.0 }

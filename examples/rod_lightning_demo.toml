@@ -1,0 +1,73 @@
+# Transient GPR of a 10 m vertical rod for a lightning-type current (transient mode, Phase 9d): the
+# copper rod of examples/rod_harmonic_impedance.toml (7.9 mm radius, driven from grade, homogeneous
+# 100 ohm m earth of relative permittivity 10) fed with a Heidler current. The waveform parameters
+# are ILLUSTRATIVE, not a standard waveform: 10 kA, tau1 = 1 us, tau2 = 50 us, n = 10 (crest 9985 A
+# at 1.76 us, 10 to 90 % front 0.43 us, half value 36.6 us). The harmonic impedance is solved at the
+# 23 sweep frequencies below (the 17 points of the harmonic example plus six in the inductive rise
+# between 100 kHz and 10 MHz, which reduce the interpolation band and the probe phase steps)
+# and interpolated onto the FFT grid; the time step gives f_nyq = 50 MHz (the spectrum there
+# is 4e-16 of its maximum, the rfft roundoff floor; 4.7e-11 at the 10 MHz top of the sweep) and the
+# window a grid of 131072 samples (L = 1.31 ms; the current is 2e-6 of its crest at 655 us, 1.2e-7
+# at the 800 us window and 4e-12 at the end of the 1.31 ms grid, where the tail check applies; the
+# GPR's algebraic Lorenz-gauge tail is 1.6e-4 of its crest at the end).
+# R_LF = 11.90 ohm, Z_imp = 14.99 ohm, impulse coefficient 1.26; see docs/transients.md.
+
+[meta]
+name = "rod-lightning-demo"
+description = "10 m rod in 100 ohm m earth, eps_r 10, Heidler 10 kA 1/50 us (illustrative), transient GPR, touch and step at 1 m and 3 m"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [100.0]
+eps_r = 10.0
+
+[frequency]
+fundamental_hz = 60.0
+sweep_hz = [50.0, 100.0, 200.0, 500.0, 1.0e3, 2.0e3, 5.0e3, 1.0e4, 2.0e4, 5.0e4, 1.0e5, 1.5e5, 2.0e5, 3.0e5, 5.0e5, 7.0e5, 1.0e6, 1.5e6, 2.0e6, 3.0e6, 5.0e6, 7.0e6, 1.0e7]
+
+[[conductors]]
+name = "rod"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[0.0, 0.0, 0.0], [0.0, 0.0, -10.0]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "rod"
+at = "start"                  # the top of the rod, at grade
+magnitude_a = 1.0             # per ampere: the waveform below carries the current
+
+[analysis]
+mode = "transient"
+max_segment_m = 0.5
+gauss_points = 4
+segments_per_wavelength = 10  # numerical control: segments no longer than 2 pi / |k| / 10 at 10 MHz
+
+[transient]
+time_step_s = 1.0e-8          # dt: f_nyq = 50 MHz
+window_s = 8.0e-4             # T: 131072 samples of 10 ns (L = 1.31 ms); the current is 1.2e-7 of its crest at 800 us and 4e-12 at the end of the grid
+tail_cutoff = 1.0e-3          # numerical control (documented default)
+spectrum_cutoff = 1.0e-3      # numerical control (documented default)
+store_node_potentials = false # output control: the crest per node is always stored
+
+[transient.source]            # illustrative Heidler current, not a standard waveform
+kind = "heidler"
+i0_a = 10000.0
+tau1_s = 1.0e-6
+tau2_s = 5.0e-5
+n = 10
+delay_s = 0.0
+
+[[transient.probes]]          # points at grade: potential, touch to the rod top and step to the partner
+name = "touch_1m"
+point_m = [1.0, 0.0, 0.0]
+step_to_m = [2.0, 0.0, 0.0]
+
+[[transient.probes]]
+name = "touch_3m"
+point_m = [3.0, 0.0, 0.0]
+step_to_m = [4.0, 0.0, 0.0]

@@ -1,0 +1,88 @@
+# Fault with computed current distribution (Phase 6): the ROW example (design Section 3.3) where
+# the shield wire currents and the faulted-phase current along the exposure come from a ladder
+# solve of the whole line (100 spans of 300 m, towers of 20 ohm, terminal grounds 0.5 ohm) instead
+# of an input split factor. The pipe exposure sits between line chainage 14.7 and 15.2 km; the
+# fault is at tower 50 (15 km), 6 kA from terminal 1 and 4 kA from terminal 2. Numbers are
+# illustrative.
+# The limits marked [confirm] are unverified placeholders: check them against the cited standards.
+
+[meta]
+name = "fault-ladder-demo"
+description = "ROW fault with shield and phase currents from the fault current distribution"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [100.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[-14700.0, 15.0, 18.0], [15300.0, 15.0, 18.0]] }   # 30 km line, pipe exposure near its middle
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "shield_w"
+kind = "shield"
+radius_m = 0.0056
+gmr_m = 0.0044
+geometry = { points_m = [[-14700.0, 15.0, 24.0], [15300.0, 15.0, 24.0]] }
+material = { sigma_c = 4.0e6, mu_r = 50.0 }
+
+[[conductors]]
+name = "pipe"
+kind = "pipe"
+radius_m = 0.4318
+gmr_m = 0.4318
+geometry = { points_m = [[0, 0.0, -1.5], [500, 0.0, -1.5]] }
+material = { sigma_c = 5.8e6, mu_r = 300.0 }
+coating = { resistance_ohm_m2 = 1.0e5, thickness_m = 0.003, eps_r = 5.0 }
+
+[[terminations]]
+conductor = "pipe"
+at = "start"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+[[terminations]]
+conductor = "pipe"
+at = "end"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+
+[energization]
+mode = "fault"
+shield_model = "fault_ladder"
+[energization.fault]
+faulted_phase = "phase_a"
+total_fault_a = 10000.0
+split_factor = 0.6            # unused with shield_model = "fault_ladder"; kept for comparison runs
+
+[fault_ladder]
+shields = ["shield_w"]
+span_m = 300.0
+n_spans = 100
+tower_resistance_ohm = 20.0
+terminal_resistances_ohm = [0.5, 0.5]
+fault_tower = 50
+i_from_terminal_1_a = 6000.0
+i_from_terminal_2_a = 4000.0
+origin_chainage_m = 0.0        # node 0 at the first vertex of phase_a
+
+[analysis]
+mode = "inductive_lef"
+
+[[observation]]
+name = "pipe_profile"
+along = "pipe"
+spacing_m = 10.0
+
+[criteria]
+fault_coating_stress_v = 3000.0       # SP0177  [confirm, coating-specific]
+fault_structural_v = 5000.0           # SP0177  [confirm]
+fault_clearing_s = 0.5
+body_mass_kg = 70

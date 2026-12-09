@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+  <name>EMI Tool substation demo (synthetic)</name>
+  <description>Invented site for the kmz-to-grounding example: a yard polygon that receives a generated 7 m mesh, a fence polygon that is listed but not modelled, two explicit lead bars to equipment outside the yard, three rod points and an Origin pin at the yard's south-west corner. Coordinates were drawn in the UTM zone 15 frame of the pin (the yard is a 42 m x 28 m rectangle there). Not a project.</description>
+  <Placemark><name>Origin</name><description>Shared model origin for every file of this site. Not an electrode.</description><Point><coordinates>-95.3700000,29.7600000,0</coordinates></Point></Placemark>
+  <Folder><name>Site</name>
+    <Placemark><name>Yard</name><description>Grid area, 42 m x 28 m. Filled with --mesh Yard.</description><Polygon><outerBoundaryIs><LinearRing><coordinates>-95.3700000,29.7600000,0 -95.3695659,29.7600078,0 -95.3695719,29.7602603,0 -95.3700059,29.7602525,0 -95.3700000,29.7600000,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+    <Placemark><name>Fence</name><description>Fence line 3 m outside the yard. Listed only; pass --ring Fence to model it as a buried ring.</description><Polygon><outerBoundaryIs><LinearRing><coordinates>-95.3700304,29.7599724,0 -95.3695343,29.7599813,0 -95.3695415,29.7602879,0 -95.3700376,29.7602790,0 -95.3700304,29.7599724,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+  </Folder>
+  <Folder><name>Bars</name>
+    <Placemark><name>Lead east</name><description>10 m lead from the yard's east edge to a pad; ends on Rod lead east.</description><LineString><coordinates>-95.3695689,29.7601340,0 -95.3694656,29.7601359,0</coordinates></LineString></Placemark>
+    <Placemark><name>Lead north</name><description>8 m lead from the yard's north edge; ends on Rod lead north.</description><LineString><coordinates>-95.3697889,29.7602564,0 -95.3697906,29.7603285,0</coordinates></LineString></Placemark>
+  </Folder>
+  <Folder><name>Rods</name>
+    <Placemark><name>Rod lead east</name><Point><coordinates>-95.3694656,29.7601359,0</coordinates></Point></Placemark>
+    <Placemark><name>Rod lead north</name><Point><coordinates>-95.3697906,29.7603285,0</coordinates></Point></Placemark>
+    <Placemark><name>Rod NE corner</name><description>On the yard perimeter vertex.</description><Point><coordinates>-95.3695719,29.7602603,0</coordinates></Point></Placemark>
+  </Folder>
+</Document>
+</kml>

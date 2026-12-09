@@ -1,0 +1,70 @@
+# Pole ground in a multilayer soil (frequency-domain grounding solve): two 10 ft rods and a
+# 2 m x 2 m ring at 0.5 m depth, 60 Hz, 1500 A fault current into the pole ground, touch and step
+# grids around the pole. The five-layer soil is invented for demonstration and testing; it was
+# not measured at any site: a 100 ohm m topsoil 0.4 m thick, two thin resistive layers (400 ohm m
+# over 0.25 m, 1200 ohm m over 0.2 m), a 6 m layer of 350 ohm m and a 30 ohm m basement. Adjacent
+# layers differ by 3:1 or more. The ring lies in the 400 ohm m layer, 0.1 m under the first
+# interface; the rods start there, cross the 1200 ohm m layer and end in the 6 m layer. The
+# electrode layout and the current are illustrative too; none of these numbers is project data.
+
+[meta]
+name = "pole-ground-multilayer"
+description = "Two rods and a ring in a five-layer soil, frequency-domain grounding at 60 Hz with touch and step grids"
+schema_version = "0.1"
+
+[soil]
+model = "multilayer"
+rho_ohm_m = [100.0, 400.0, 1200.0, 350.0, 30.0]
+thickness_m = [0.4, 0.25, 0.2, 6.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "ring"
+kind = "ground_electrode"
+radius_m = 0.0067
+gmr_m = 0.0067
+geometry = { points_m = [[-1.0, -1.0, -0.5], [1.0, -1.0, -0.5], [1.0, 1.0, -0.5], [-1.0, 1.0, -0.5], [-1.0, -1.0, -0.5]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "rod_a"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[-1.0, -1.0, -0.5], [-1.0, -1.0, -3.548]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "rod_b"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[1.0, 1.0, -0.5], [1.0, 1.0, -3.548]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "rod_a"
+at = "start"
+magnitude_a = 1500.0
+
+[analysis]
+mode = "freq_grounding"
+max_segment_m = 0.5
+
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 0.5
+stride_m = 1.0
+x_min_m = -6.0
+x_max_m = 6.0
+y_min_m = -6.0
+y_max_m = 6.0
+
+[criteria]
+fault_clearing_s = 0.5
+body_mass_kg = 70

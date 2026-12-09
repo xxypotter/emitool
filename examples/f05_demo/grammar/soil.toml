@@ -1,0 +1,61 @@
+# Grammar for the invented DEMOSOIL deck of examples/f05_demo/soil_demo.F05 (docs/guide.md step 1).
+# It shows the format of specs/README.md on a made-up deck syntax: every keyword, field layout and
+# value translation below is invented for the demonstration. A grammar for real decks is
+# transcribed by each user from their own licensed documentation into specs/ and is never
+# committed.
+
+[module]
+name = "soil"
+keyword = "DEMOSOIL"
+terminator = "END-DEMO"
+comment_prefix = "!"
+
+[[records]]
+name = "units"
+path = ["PREAMBLE", "LENGTHS"]
+fields = { system = 1 }
+[records.values.system]
+FEET = "imperial"
+METRES = "si"
+
+[[records]]
+name = "measurement_kind"
+path = ["SURVEY"]
+fields = { quantity = 1 }
+[records.values.quantity]
+OHMS = "resistance"
+RHO = "resistivity"
+
+[[records]]
+name = "method"
+path = ["SURVEY", "PATTERN"]
+fields = { array = 1 }
+[records.values.array]
+EQUAL = "wenner"
+NESTED = "schlumberger"
+
+[[records]]
+name = "reading"
+path = ["SURVEY", "PROBE"]
+fields = { spacing = 1, value = 3 }
+types = { spacing = "float", value = "float" }
+
+[[records]]
+name = "layer"
+path = ["STRATA", "STRATUM"]
+fields = { position = 1, thickness = 2, resistivity = 3 }
+types = { thickness = "float", resistivity = "float" }
+[records.values.position]
+UPPER = "top"
+MIDDLE = "middle"
+LOWER = "bottom"
+
+# Writer templates: "{field}" is filled, anything else (here the empty spare field and the
+# status flag OK) is written verbatim.
+[[emit]]
+record = "reading"
+template = ["{spacing}", "", "{value}", "OK"]
+
+[[emit]]
+record = "layer"
+template = ["{position}", "{thickness}", "{resistivity}"]

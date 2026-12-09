@@ -1,0 +1,129 @@
+# Mitigation design on the steady-state ROW example (Phase 8 part 2): the single circuit of
+# row_steady_state_demo.toml (balanced 1000 A, continuously grounded shield wire) beside the 34-in
+# coated gas line, stretched to a 3 km exposure, with a zinc ribbon over the exposure and solid-state
+# decouplers at both pipe ends. The ribbon conductance comes from its geometry through Sunde's
+# horizontal-wire formula with the soil resistivity at the ribbon depth (top layer, 100 ohm-m).
+# Without the [[mitigation]] blocks the exposure gives about 21.6 V and 48.7 A/m2 at the 1 cm2
+# holiday (both over the example thresholds); with them about 9.1 V and 20.6 A/m2.
+# Numbers are illustrative, not project data; the thresholds are examples the project must confirm.
+# The limits marked [confirm] are unverified placeholders: check them against the cited standards.
+
+[meta]
+name = "row-mitigation-demo"
+description = "34-in coated gas line, 3 km parallel exposure, balanced 1000 A load, zinc ribbon (Sunde) over the exposure and decouplers at both ends"
+schema_version = "0.1"
+
+[soil]
+model = "two_layer"
+rho_ohm_m = [100.0, 300.0]
+thickness_m = [2.5]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 10.0, 18.0], [3000, 10.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "phase_b"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 15.0, 18.0], [3000, 15.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "phase_c"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 20.0, 18.0], [3000, 20.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "shield_w"
+kind = "shield"
+radius_m = 0.0056
+gmr_m = 0.0044
+geometry = { points_m = [[0, 15.0, 24.0], [3000, 15.0, 24.0]] }
+material = { sigma_c = 4.0e6, mu_r = 50.0 }
+
+[[conductors]]
+name = "pipe"
+kind = "pipe"
+radius_m = 0.4318
+gmr_m = 0.4318
+geometry_file = "row_mitigation_demo_pipe.csv"
+material = { sigma_c = 5.8e6, mu_r = 300.0 }
+coating = { resistance_ohm_m2 = 1.0e5, thickness_m = 0.003, eps_r = 5.0 }
+
+# Pipe ends: the decouplers below are the grounds; the terminations are left open.
+[[terminations]]
+conductor = "pipe"
+at = "start"
+type = "open"
+[[terminations]]
+conductor = "pipe"
+at = "end"
+type = "open"
+
+# --- Mitigation elements (pipe chainages in metres from the pipe start) ---
+[[mitigation]]
+name = "zn_ribbon"
+kind = "ribbon"
+model = "distributed"            # continuously bonded, ribbon series impedance neglected
+start_m = 0.0
+end_m = 3000.0
+radius_m = 0.008                 # equivalent radius of a 16 x 22 mm zinc ribbon [illustrative]
+depth_m = 1.2                    # ribbon burial depth; rho at this depth from [soil] (top layer)
+                                 # conductance per metre = 1 / (R_sunde L), recorded as source "sunde"
+                                 # sweeps change existing keys only: sweep radius_m, depth_m or end_m here,
+                                 # or replace radius_m + depth_m by conductance_s_per_m to sweep that
+
+[[mitigation]]
+name = "ssd_west"
+kind = "decoupler"
+chainage_m = 0.0
+resistance_ohm = 2.0             # grounding electrode of the decoupler [illustrative]
+
+[[mitigation]]
+name = "ssd_east"
+kind = "decoupler"
+chainage_m = 3000.0
+resistance_ohm = 2.0
+
+[energization]
+mode = "steady_state"
+shield_model = "computed"
+[[energization.currents]]
+conductor = "phase_a"
+magnitude_a = 1000.0
+angle_deg = 0.0
+[[energization.currents]]
+conductor = "phase_b"
+magnitude_a = 1000.0
+angle_deg = -120.0
+[[energization.currents]]
+conductor = "phase_c"
+magnitude_a = 1000.0
+angle_deg = 120.0
+
+[analysis]
+mode = "inductive_lef"
+row_sectioning = { max_separation_change_m = 2.0, min_segment_m = 5.0 }
+earth_return = "carson_clem"
+line_rho_ohm_m = 100.0
+
+[[observation]]
+name = "pipe_profile"
+along = "pipe"
+spacing_m = 10.0
+
+[criteria]
+steady_state_touch_v = 15.0                       # NACE/AMPP SP0177 [confirm]
+ac_corrosion = { holiday_area_m2 = 1.0e-4, current_density_limit_a_per_m2 = 30.0, voltage_limit_v = 15.0 }   # SP21424 / ISO 18086 figures [confirm for the project]

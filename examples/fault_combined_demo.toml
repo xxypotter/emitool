@@ -1,0 +1,78 @@
+# Combined fault case (Phase 4, coupled solve Phase 9b item C): the ROW example of design
+# Section 3.3 plus the faulted structure's footing. The earth-return portion of the fault
+# (0.6 x 10 kA) enters the soil through a 5 m x 5 m buried footing loop 12.5 m from the pipe at
+# mid-exposure. By default (analysis.coupling = "coupled") the pipe and the footing are solved as
+# one conductive system in the footing's earth potential field; the superposition of the
+# inductively driven pipe potential and the footing's field is reported beside the coupled
+# values. Coating stress = |V_pipe - phi_earth|. Numbers are illustrative, not project data.
+# The limits marked [confirm] are unverified placeholders: check them against the cited standards.
+
+[meta]
+name = "fault-combined-demo"
+description = "500 m parallel exposure, single-phase fault, footing 12.5 m from the pipe: inductive + conductive"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [100.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 15.0, 18.0], [500, 15.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "pipe"
+kind = "pipe"
+radius_m = 0.4318
+gmr_m = 0.4318
+geometry = { points_m = [[0, 0.0, -1.5], [500, 0.0, -1.5]] }
+material = { sigma_c = 5.8e6, mu_r = 300.0 }
+coating = { resistance_ohm_m2 = 1.0e5, thickness_m = 0.003, eps_r = 5.0 }
+
+[[conductors]]
+name = "footing"
+kind = "ground_electrode"
+radius_m = 0.01
+gmr_m = 0.01
+geometry = { points_m = [[247.5, 10.0, -1.0], [252.5, 10.0, -1.0], [252.5, 15.0, -1.0], [247.5, 15.0, -1.0], [247.5, 10.0, -1.0]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[[terminations]]
+conductor = "pipe"
+at = "start"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+[[terminations]]
+conductor = "pipe"
+at = "end"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+
+[energization]
+mode = "fault"
+[energization.fault]
+faulted_phase = "phase_a"
+total_fault_a = 10000.0
+split_factor = 0.6             # IEEE 367 earth-return portion: inducing current AND footing injection
+
+[analysis]
+mode = "fault_combined"
+max_segment_m = 0.5
+
+[[observation]]
+name = "pipe_profile"
+along = "pipe"
+spacing_m = 5.0
+
+[criteria]
+fault_coating_stress_v = 3000.0       # SP0177  [confirm, coating-specific]
+fault_structural_v = 5000.0           # SP0177  [confirm]
+fault_clearing_s = 0.5
+body_mass_kg = 70

@@ -1,0 +1,89 @@
+# Inductive LEF fault case (Phase 2), the ROW example of design Section 3.3: a 34-in coated gas
+# line over a 500 m parallel exposure to a circuit with a shield wire, a single-phase fault of
+# 10 kA on phase_a. The shield model "split_factor" leaves the shield wire without current and
+# scales the fault current by the IEEE 367 split factor (energization.fault.split_factor).
+# Numbers are illustrative, not project data.
+# The limits marked [confirm] are unverified placeholders: check them against the cited standards.
+
+[meta]
+name        = "row-fault-demo"
+description = "34-in coated gas line, 500 m parallel exposure, single-phase fault (design Section 3.3 example; numbers are illustrative, not project data)"
+schema_version = "0.1"
+
+[soil]                          # from a soil inversion run or direct entry
+model      = "two_layer"
+rho_ohm_m  = [100.0, 300.0]     # [top, bottom half-space]
+thickness_m = [2.5]             # top-layer thickness
+
+[frequency]
+fundamental_hz = 60.0
+# harmonics_hz = [180.0, 300.0]  # optional superposition sweep
+
+# --- Energized circuit (currents are project data) ---
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+radius_m = 0.0153
+gmr_m    = 0.0122
+geometry = { points_m = [[0, 15.0, 18.0], [500, 15.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "shield_w"
+kind = "shield"
+radius_m = 0.0056
+gmr_m    = 0.0044
+geometry = { points_m = [[0, 15.0, 24.0], [500, 15.0, 24.0]] }
+material = { sigma_c = 4.0e6, mu_r = 50.0 }
+
+# --- Victim pipeline ---
+[[conductors]]
+name = "pipe"
+kind = "pipe"
+radius_m = 0.4318             # 34 in OD / 2
+gmr_m    = 0.4318
+geometry_file = "row_fault_demo_pipe.csv"   # sidecar: x,y,z polyline
+material = { sigma_c = 5.8e6, mu_r = 300.0 } # steel; mu_r is a calibration param
+coating  = { resistance_ohm_m2 = 1.0e5, thickness_m = 0.003, eps_r = 5.0 }
+
+[[terminations]]              # pipe ends
+conductor = "pipe"
+at = "start"
+type = "ground"
+shunt_resistance_ohm = 1.0e9  # effectively open (insulated)
+[[terminations]]
+conductor = "pipe"
+at = "end"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+
+[energization]
+mode = "fault"
+shield_model = "split_factor"   # shield_w carries no current; the IEEE 367 split factor scales phase_a
+[[energization.currents]]
+conductor = "phase_a"
+magnitude_a = 0.0             # faulted-phase handled below
+[energization.fault]
+faulted_phase = "phase_a"
+total_fault_a = 10000.0
+split_factor  = 0.6           # IEEE 367 portion returning through earth  [confirm for the project]
+
+[analysis]
+mode = "inductive_lef"        # soil_inversion | lf_grounding | inductive_lef | freq_grounding |
+# fault_combined | fault_distribution | em_fields | transient
+row_sectioning = { max_separation_change_m = 2.0, min_segment_m = 5.0 }
+earth_return = "carson_clem"  # carson_clem | deri | exact
+line_rho_ohm_m = 100.0        # homogeneous earth for the line kernels (soil above is two-layer)
+
+[[observation]]
+name = "pipe_pol_profile"
+along = "pipe"
+spacing_m = 10.0
+
+[criteria]                    # limits loaded from user-confirmed standard values
+steady_state_touch_v = 15.0           # NACE/AMPP SP0177  [confirm]
+fault_coating_stress_v = 3000.0       # SP0177  [confirm, coating-specific]
+fault_structural_v = 5000.0           # SP0177  [confirm]
+# fault touch/step via IEEE 80 body model, clearing time ts below
+fault_clearing_s = 0.5
+body_mass_kg = 70

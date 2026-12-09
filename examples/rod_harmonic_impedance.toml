@@ -1,0 +1,52 @@
+# Harmonic impedance of a 10 m vertical rod (full-wave em_fields mode, Phase 9c): copper rod of
+# 7.9 mm radius driven from grade in a homogeneous 100 ohm m earth of relative permittivity 10,
+# 1 A injected at the top, swept from 50 Hz to 10 MHz. The low-frequency value sits within 1 % of
+# Dwight's rod resistance (11.98 ohm); the inductive rise starts near 100 kHz (Grcev and Dawalibi
+# 1990 rod curves). Segments of 0.5 m satisfy the rule of one tenth of the complex wavelength in
+# the earth at 10 MHz (6.6 m); see docs/fullwave.md.
+
+[meta]
+name = "rod-harmonic-impedance"
+description = "10 m rod in 100 ohm m earth, eps_r 10, harmonic impedance 50 Hz to 10 MHz"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [100.0]
+eps_r = 10.0
+
+[frequency]
+fundamental_hz = 60.0
+sweep_hz = [50.0, 100.0, 200.0, 500.0, 1.0e3, 2.0e3, 5.0e3, 1.0e4, 2.0e4, 5.0e4, 1.0e5, 2.0e5, 5.0e5, 1.0e6, 2.0e6, 5.0e6, 1.0e7]
+
+[[conductors]]
+name = "rod"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[0.0, 0.0, 0.0], [0.0, 0.0, -10.0]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "rod"
+at = "start"                  # the top of the rod, at grade
+magnitude_a = 1.0
+
+[analysis]
+mode = "em_fields"
+max_segment_m = 0.5
+gauss_points = 4
+segments_per_wavelength = 10  # numerical control: segments no longer than 2 pi / |k| / 10 at 10 MHz
+
+# Surface potential, touch and step at grade around the rod, evaluated at every sweep frequency
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 0.5
+stride_m = 1.0
+x_min_m = -5.0
+x_max_m = 5.0
+y_min_m = -5.0
+y_max_m = 5.0

@@ -1,0 +1,31 @@
+# Published Wenner sounding with a published two-layer interpretation (Phase 1 benchmark).
+#
+# Data: N. Dautbasic and D. Dujak, "Estimation of Two-Layer Soil Parameters Using Gradient
+# Method Accelerated with Atkin's delta-2 Method" [sic; Aitken's delta-squared method], B&H
+# Electrical Engineering 16 (s1), pp. 7-11, 2022, DOI 10.2478/bhee-2022-0007 (open access,
+# CC BY-NC-ND 3.0).
+# Table I: six Wenner readings. Table II / text: two-layer model rho1 = 2026.6 ohm-m,
+# rho2 = 92.91 ohm-m, h1 = 1.7574 m, obtained with the Sunde image-series forward model.
+# Only the numeric values are reproduced here (facts); see the paper for the text.
+
+[meta]
+name = "soil-wenner-bhee2022"
+description = "Wenner sounding, two-layer interpretation benchmark (Dautbasic & Dujak 2022, Table I/II)"
+schema_version = "0.1"
+
+[analysis]
+mode = "soil_inversion"
+
+[sounding]
+array = "wenner"
+spacing_m   = [4.0, 6.0, 8.0, 10.0, 12.0, 14.0]
+rho_a_ohm_m = [439.0, 174.0, 118.0, 102.0, 95.4, 99.2]
+label  = "Dautbasic & Dujak 2022, Table I"
+source = "B&H Electrical Engineering 16 (s1) 7-11, 2022, DOI 10.2478/bhee-2022-0007, Table I"
+
+[sounding.inversion]
+n_layers = 2
+method = "trf"
+data_error_pct = 5.0
+multistart = 8
+seed = 0

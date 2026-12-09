@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Pin BLAS/OpenMP threads for last-digit reproducibility of benchmark asserts.
+  OMP_NUM_THREADS: "1"
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  PYTHONHASHSEED: "0"
+
+jobs:
+  boundary:
+    # The repository carries no vendor files, user grammars, private fixtures or site files
+    # (CONTRIBUTING.md). .gitignore only guards local commits; this job guards pull requests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Refuse files that must not be tracked
+        run: |
+          bad=$(git ls-files \
+            | grep -E -i '\.(f05|f08|f09|f11|f12|f17|f21|f27|f30|f33|x21|srp|kmz)$|^specs/|^tests/data/private/' \
+            | grep -v -x -e 'specs/README.md' -e 'examples/f05_demo/soil_demo.F05' || true)
+          if [ -n "$bad" ]; then
+            echo "Files that must not be tracked (CONTRIBUTING.md):"
+            echo "$bad"
+            exit 1
+          fi
+
+  test:
+    needs: boundary
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # hatch-vcs reads the version from the tags
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install "uv==0.13.7"
+      - run: uv sync --locked --extra dev --python ${{ matrix.python }}
+      - run: uv run ruff check .
+      - run: uv run pytest -m "not oracle" --durations=10

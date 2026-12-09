@@ -1,0 +1,73 @@
+# Grounding template for the kmz-to-grounding example (examples/substation_demo.kml). The soil,
+# the fault current and the criteria are those of IEEE Std 80 Annex B.1 (examples/ieee80_b1_grid.toml:
+# uniform 400 ohm-m, 1908 A, 0.5 s, 2500 ohm-m x 0.102 m crushed rock). The two conductors below are
+# data carriers only: kmz-to-grounding replaces the conductor list with the elements generated from
+# the KMZ and takes the burial depth, radius and material of bars, rings and mesh from the horizontal
+# one, the rod length and radius from the vertical one. The injection names the carrier bar so the
+# template itself validates; --inject yard_perimeter moves it to the mesh perimeter that --mesh Yard
+# generates. The surface grid bounds are replaced by --margin-m (spacing and stride kept); 12 m
+# covers the two lead bars and their rods outside the yard, which a 5 m margin would leave out.
+#
+#   uv run emitool kmz-to-grounding examples/substation_demo.kml --template examples/substation_demo_grounding.toml \
+#       --mesh Yard --spacing-x 7 --spacing-y 7 --bars Lead --rods Rod --inject yard_perimeter --margin-m 12 --out runs/substation_demo/case.toml
+#   uv run emitool run runs/substation_demo/case.toml --out runs --report
+
+[meta]
+name = "substation-demo-grounding"
+description = "Template for the KMZ grounding import: IEEE 80 B.1 soil, current and criteria; electrode data carriers"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [400.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+# Horizontal electrode data: 0.5 m burial, 10 mm copper conductor (IEEE 80 B.1).
+[[conductors]]
+name = "bar_data"
+kind = "ground_electrode"
+radius_m = 0.005
+gmr_m = 0.005
+geometry = { points_m = [[0.0, 0.0, -0.5], [1.0, 0.0, -0.5]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+# Vertical electrode data: 10 ft (3.048 m) rods of 5/8 in nominal diameter (radius 7.9 mm), copper clad,
+# driven from the burial depth.
+[[conductors]]
+name = "rod_data"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[0.0, 0.0, -0.5], [0.0, 0.0, -3.548]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "bar_data"         # carrier; the command passes --inject yard_perimeter (the mesh perimeter)
+at = "start"
+magnitude_a = 1908.0
+
+[analysis]
+mode = "lf_grounding"
+max_segment_m = 1.0
+junction_tolerance_m = 0.05    # node detection: leads ending on the perimeter, rods on bars (KML at 1 cm)
+
+# Surface grid: spacing and stride are kept; the bounds come from the yard polygon plus --margin-m.
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 1.0
+stride_m = 1.0
+x_min_m = 0.0
+x_max_m = 42.0
+y_min_m = 0.0
+y_max_m = 28.0
+
+[criteria]
+fault_clearing_s = 0.5
+body_mass_kg = 70
+surface_layer_rho_ohm_m = 2500.0
+surface_layer_thickness_m = 0.102

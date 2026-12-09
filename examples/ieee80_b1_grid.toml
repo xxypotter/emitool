@@ -1,0 +1,56 @@
+# IEEE Std 80 Annex B, Example B.1 geometry: 70 m x 70 m grid, 7 m spacing, no rods, buried 0.5 m,
+# 10 mm conductor, uniform soil 400 ohm-m, crushed-rock surface layer 2500 ohm-m x 0.102 m,
+# grid current 1908 A, fault clearing 0.5 s. Published closed-form results (widely reproduced):
+# Rg = 2.78 ohm (Sverak), GPR = 5304 V, Em = 1002.1 V, Es = 609.5 V, Etouch70 = 838.2 V,
+# Estep70 = 2686.6 V. EPRI TR-100622 numerical cross-check: Rg = 2.67 ohm, touch 984.3 V. This
+# case runs the method-of-moments solver on the same grid.
+
+[meta]
+name = "ieee80-b1-grid"
+description = "IEEE 80 Example B.1 grid, MoM solve in uniform 400 ohm-m soil"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [400.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "grid"
+kind = "ground_electrode"
+radius_m = 0.005
+gmr_m = 0.005
+geometry_grid = { x_min_m = 0.0, x_max_m = 70.0, y_min_m = 0.0, y_max_m = 70.0, spacing_x_m = 7.0, spacing_y_m = 7.0, depth_m = 0.5 }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }   # copper, used by the frequency-domain mode only
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "grid"            # a geometry_grid conductor: injection at the start of its first line (corner)
+at = "start"
+magnitude_a = 1908.0
+
+[analysis]
+mode = "lf_grounding"        # lf_grounding (equipotential MoM) | freq_grounding (longitudinal impedance)
+max_segment_m = 2.0
+
+# Surface grid over the electrode area: its touch maximum is the mesh voltage (compare with Em).
+# Extend the bounds beyond the electrode to assess touch to bonded structures outside the grid
+# (fences, equipment pads) and the step voltage at the perimeter.
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 1.0
+stride_m = 1.0
+x_min_m = 0.0
+x_max_m = 70.0
+y_min_m = 0.0
+y_max_m = 70.0
+
+[criteria]
+fault_clearing_s = 0.5
+body_mass_kg = 70
+surface_layer_rho_ohm_m = 2500.0
+surface_layer_thickness_m = 0.102

@@ -1,0 +1,67 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Run outputs
+runs/
+
+# User-populated F05 grammar transcribed from licensed documentation: never committed.
+# Everything under specs/ except its README stays local (nested folders included).
+specs/*
+!specs/README.md
+
+# Input decks, site files and outputs are project data: only the shipped demos are tracked.
+*.F05
+*.f05
+!examples/f05_demo/*.F05
+*.kmz
+*.kml
+!examples/*.kml
+*.nc
+*.vtk
+*.vtu
+/*.pdf
+/*.docx
+/*.xlsx
+/*.toml
+!/pyproject.toml
+/*.json
+
+# Binary, database and output files of other programs are never read, written or committed
+*.F09
+*.f09
+*.F21
+*.f21
+*.X21
+*.x21
+*.F11
+*.f11
+*.F17
+*.f17
+*.F30
+*.f30
+*.F08
+*.f08
+*.SRP
+*.srp
+*.F12
+*.f12
+*.F27
+*.f27
+*.F33
+*.f33
+
+# Private fixtures (user project data)
+tests/data/private/
+
+# Local editor and assistant state
+.claude/

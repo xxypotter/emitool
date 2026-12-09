@@ -1,0 +1,28 @@
+DEMOSOIL
+! Invented demonstration deck for docs/guide.md step 1. The module keyword DEMOSOIL and every
+! keyword, field layout and value in this deck are made up for the guide; they get their meaning
+! only from grammar/soil.toml in this folder.
+! PROBE lines: Wenner spacing in feet, a spare field left empty, the reading V/I in ohm, a status
+! flag. The readings are synthetic: the forward response of a two-layer soil of 100 ohm-m over
+! 300 ohm-m with a 2 m top layer, computed with EMI Tool's soil forward model, so the inversion
+! has a known answer. The STRATUM lines hold the same model in feet and ohm-ft (thickness, then
+! resistivity).
+  PREAMBLE
+    CAPTION, guide demo sounding
+    LENGTHS, FEET
+  SURVEY, OHMS
+    PATTERN, EQUAL
+    PROBE, 1, , 52.289, OK
+    PROBE, 2, , 26.383, OK
+    PROBE, 3, , 17.970, OK
+    PROBE, 5, , 11.665, OK
+    PROBE, 8, , 8.5260, OK
+    PROBE, 12, , 6.8381, OK
+    PROBE, 20, , 5.1625, OK
+    PROBE, 30, , 3.9839, OK
+    PROBE, 50, , 2.7203, OK
+    PROBE, 80, , 1.8258, OK
+  STRATA
+    STRATUM, UPPER, 6.5617, 328.08
+    STRATUM, LOWER, , 984.25
+END-DEMO

@@ -1,0 +1,67 @@
+# Frequency-domain twin of substation_demo_grounding.toml for docs/guide.md step 8: the same soil,
+# electrode data carriers, criteria and surface grid, with analysis.mode = "freq_grounding" so the
+# generated case solves the longitudinal impedance of the mesh at 60 Hz with one injection point
+# (the start of the element named by --inject). The node detection tolerance is required here:
+# the mesh pieces, lead bars and rods are joined only through it and would float at 0.
+#
+#   uv run emitool kmz-to-grounding examples/substation_demo.kml --template examples/substation_demo_grounding_freq.toml \
+#       --mesh Yard --spacing-x 7 --spacing-y 7 --bars Lead --rods Rod --inject yard_perimeter --margin-m 12 --out runs/guide/substation_freq/case.toml
+#   uv run emitool run runs/guide/substation_freq/case.toml --out runs/guide/substation_freq --report
+
+[meta]
+name = "substation-demo-grounding-freq"
+description = "Template for the KMZ grounding import in the frequency-domain mode: IEEE 80 B.1 soil, current and criteria; electrode data carriers"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [400.0]
+
+[frequency]
+fundamental_hz = 60.0
+
+# Horizontal electrode data: 0.5 m burial, 10 mm copper conductor (IEEE 80 B.1).
+[[conductors]]
+name = "bar_data"
+kind = "ground_electrode"
+radius_m = 0.005
+gmr_m = 0.005
+geometry = { points_m = [[0.0, 0.0, -0.5], [1.0, 0.0, -0.5]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+# Vertical electrode data: 10 ft (3.048 m) rods of 5/8 in nominal diameter (radius 7.9 mm), copper clad.
+[[conductors]]
+name = "rod_data"
+kind = "ground_electrode"
+radius_m = 0.0079
+gmr_m = 0.0079
+geometry = { points_m = [[0.0, 0.0, -0.5], [0.0, 0.0, -3.548]] }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "bar_data"         # carrier; the command passes --inject yard_perimeter (the mesh perimeter)
+at = "start"
+magnitude_a = 1908.0
+
+[analysis]
+mode = "freq_grounding"
+max_segment_m = 1.0
+junction_tolerance_m = 0.05    # node detection: leads ending on the perimeter, rods on bars (KML at 1 cm)
+
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 1.0
+stride_m = 1.0
+x_min_m = 0.0
+x_max_m = 42.0
+y_min_m = 0.0
+y_max_m = 28.0
+
+[criteria]
+fault_clearing_s = 0.5
+body_mass_kg = 70
+surface_layer_rho_ohm_m = 2500.0
+surface_layer_thickness_m = 0.102

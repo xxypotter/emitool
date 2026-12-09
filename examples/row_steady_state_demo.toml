@@ -1,0 +1,102 @@
+# Steady-state induction on the ROW example of design Section 3.3 (Phase 8): a single circuit
+# carrying a balanced 1000 A load with a continuously grounded shield wire beside the 34-in coated
+# gas line, and the AC corrosion assessment of AMPP SP21424 / ISO 18086 at a 1 cm2 coating
+# holiday. Numbers are illustrative, not project data; the thresholds are examples the project
+# must confirm.
+# The limits marked [confirm] are unverified placeholders: check them against the cited standards.
+
+[meta]
+name = "row-steady-state-demo"
+description = "34-in coated gas line, 500 m parallel exposure, balanced 1000 A load, AC corrosion assessment at a 1 cm2 holiday"
+schema_version = "0.1"
+
+[soil]
+model = "two_layer"
+rho_ohm_m = [100.0, 300.0]
+thickness_m = [2.5]
+
+[frequency]
+fundamental_hz = 60.0
+
+[[conductors]]
+name = "phase_a"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 10.0, 18.0], [500, 10.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "phase_b"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 15.0, 18.0], [500, 15.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "phase_c"
+kind = "phase"
+radius_m = 0.0153
+gmr_m = 0.0122
+geometry = { points_m = [[0, 20.0, 18.0], [500, 20.0, 18.0]] }
+material = { sigma_c = 3.5e7, mu_r = 1.0 }
+
+[[conductors]]
+name = "shield_w"
+kind = "shield"
+radius_m = 0.0056
+gmr_m = 0.0044
+geometry = { points_m = [[0, 15.0, 24.0], [500, 15.0, 24.0]] }
+material = { sigma_c = 4.0e6, mu_r = 50.0 }
+
+[[conductors]]
+name = "pipe"
+kind = "pipe"
+radius_m = 0.4318
+gmr_m = 0.4318
+geometry_file = "row_fault_demo_pipe.csv"
+material = { sigma_c = 5.8e6, mu_r = 300.0 }
+coating = { resistance_ohm_m2 = 1.0e5, thickness_m = 0.003, eps_r = 5.0 }
+
+[[terminations]]
+conductor = "pipe"
+at = "start"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+[[terminations]]
+conductor = "pipe"
+at = "end"
+type = "ground"
+shunt_resistance_ohm = 1.0e9
+
+[energization]
+mode = "steady_state"
+shield_model = "computed"       # continuously grounded shield: its current follows from the induced EMF
+[[energization.currents]]
+conductor = "phase_a"
+magnitude_a = 1000.0
+angle_deg = 0.0
+[[energization.currents]]
+conductor = "phase_b"
+magnitude_a = 1000.0
+angle_deg = -120.0
+[[energization.currents]]
+conductor = "phase_c"
+magnitude_a = 1000.0
+angle_deg = 120.0
+
+[analysis]
+mode = "inductive_lef"
+row_sectioning = { max_separation_change_m = 2.0, min_segment_m = 5.0 }
+earth_return = "carson_clem"
+line_rho_ohm_m = 100.0
+
+[[observation]]
+name = "pipe_profile"
+along = "pipe"
+spacing_m = 10.0
+
+[criteria]
+steady_state_touch_v = 15.0                       # NACE/AMPP SP0177 [confirm]
+ac_corrosion = { holiday_area_m2 = 1.0e-4, current_density_limit_a_per_m2 = 30.0, voltage_limit_v = 15.0 }   # SP21424 / ISO 18086 figures [confirm for the project]

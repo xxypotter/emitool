@@ -1,0 +1,51 @@
+# Harmonic impedance of a 20 m square grid with 5 m meshes (full-wave em_fields mode, Phase 9c):
+# copper conductors of 5 mm radius buried 0.5 m in a homogeneous 100 ohm m earth of relative
+# permittivity 10, 1 A injected at a corner, swept from 50 Hz to 10 MHz (the grid size and sweep
+# of Grcev's harmonic-impedance studies, scaled to a small grid). The 200 m of conductor cut
+# into 0.5 m segments give 400 segments; the sweep takes about 40 s with one BLAS thread. The
+# surface grid extends 5 m beyond the electrode; see docs/fullwave.md.
+
+[meta]
+name = "grid-harmonic-impedance"
+description = "20 m square grid, 5 m mesh, 0.5 m deep, 100 ohm m earth, eps_r 10, harmonic impedance 50 Hz to 10 MHz"
+schema_version = "0.1"
+
+[soil]
+model = "uniform"
+rho_ohm_m = [100.0]
+eps_r = 10.0
+
+[frequency]
+fundamental_hz = 60.0
+sweep_hz = [50.0, 100.0, 200.0, 500.0, 1.0e3, 2.0e3, 5.0e3, 1.0e4, 2.0e4, 5.0e4, 1.0e5, 2.0e5, 5.0e5, 1.0e6, 2.0e6, 5.0e6, 1.0e7]
+
+[[conductors]]
+name = "grid"
+kind = "ground_electrode"
+radius_m = 0.005
+gmr_m = 0.005
+geometry_grid = { x_min_m = 0.0, x_max_m = 20.0, y_min_m = 0.0, y_max_m = 20.0, spacing_x_m = 5.0, spacing_y_m = 5.0, depth_m = 0.5 }
+material = { sigma_c = 5.8e7, mu_r = 1.0 }
+
+[energization]
+mode = "fault"
+[[energization.injections]]
+conductor = "grid"            # a geometry_grid conductor: injection at the start of its first line (corner)
+at = "start"
+magnitude_a = 1.0
+
+[analysis]
+mode = "em_fields"
+max_segment_m = 0.5
+gauss_points = 4
+segments_per_wavelength = 10
+
+[[observation]]
+name = "surface"
+along = "surface_grid"
+spacing_m = 1.0
+stride_m = 1.0
+x_min_m = -5.0
+x_max_m = 25.0
+y_min_m = -5.0
+y_max_m = 25.0
